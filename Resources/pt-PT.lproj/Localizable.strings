@@ -48,7 +48,8 @@
 "why.hdmi" = "Estás ligado por HDMI. O HDMI 2.0 aguenta cerca de 14,4 Gbit/s. Usa DisplayPort 1.2 ou mais recente (serve um cabo USB-C/Thunderbolt para DisplayPort), ou HDMI 2.1 no Mac e no monitor.";
 "why.dpLink" = "Ligação DisplayPort: %1$d vias a %2$@ (cerca de %3$.1f Gbit/s úteis).";
 "why.dpLanes" = "Só %d das 4 vias DisplayPort estão em uso. Hubs e docks USB-C costumam guardar 2 vias para USB: liga o monitor diretamente ao Mac com um cabo USB-C para DisplayPort.";
-"why.dpUpgrade" = "Com DisplayPort 1.4 (HBR3, cerca de %.1f Gbit/s) caberia: usa um cabo ou adaptador para DisplayPort 1.4 ou mais recente, desde que a entrada do monitor suporte HBR3.";
+"why.dpUpgrade" = "A ligação está à velocidade do DisplayPort 1.2, por isso é a entrada do monitor ou o cabo que para aí. Se o monitor suportar DisplayPort 1.4 (HBR3, cerca de %.1f Gbit/s), um cabo ou adaptador para DisplayPort 1.4 chegaria.";
+"why.dp12Limit" = "Se o monitor só tiver DisplayPort 1.2, é um limite do hardware: %d Hz é a frequência máxima com 10-bit RGB Full Range.";
 "why.otherRates" = "Nesta resolução funciona a %@ Hz.";
 
 /* --diagnose */

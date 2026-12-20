@@ -58,9 +58,11 @@ Display advertises 10-bit HDR10 RGB Full Range: yes
   2560×1440 @  60 Hz    9.4 Gbit/s  ✓
 ```
 
-So on my setup 120 Hz fits and 144 Hz doesn't, by a little. A DisplayPort 1.4 link (HBR3,
-about 25.9 Gbit/s) would carry 144 Hz too, if the display's input supports HBR3. When the
-mode is missing, the menu explains why:
+So on my setup 120 Hz fits and 144 Hz doesn't, by a little. My display's DisplayPort input
+is 1.2 (HBR2), so that's a hardware limit: **120 Hz is the best it can do with 10-bit RGB
+Full Range**, which is why HDR Lock runs it there. A display with DisplayPort 1.4 (HBR3,
+about 25.9 Gbit/s) and a DP 1.4 cable would carry 144 Hz too. When the mode is missing,
+the menu explains why:
 
 - the display doesn't advertise HDR10, or doesn't advertise 10-bit RGB Full Range;
 - the current refresh rate needs more bandwidth than the link carries, with the rates
@@ -68,7 +70,9 @@ mode is missing, the menu explains why:
 - the connection is **HDMI**: HDMI 2.0 carries about 14.4 Gbit/s, so use DisplayPort 1.2
   or newer (a USB-C/Thunderbolt to DisplayPort cable works) or HDMI 2.1 on both ends;
 - only **2 of 4** DisplayPort lanes are in use (common with USB-C hubs and docks);
-- a **DisplayPort 1.4** cable or adapter would fit it.
+- the link runs at **DisplayPort 1.2** speed: a DP 1.4 cable only helps if the display's
+  input is DP 1.4 too (macOS doesn't expose which side is the limit). If the display is
+  DP 1.2, the app tells you the highest refresh rate that works.
 
 ## How it works
 

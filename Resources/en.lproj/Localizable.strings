@@ -48,7 +48,8 @@
 "why.hdmi" = "You're connected over HDMI. HDMI 2.0 carries about 14.4 Gbit/s. Use DisplayPort 1.2 or newer (a USB-C/Thunderbolt to DisplayPort cable works), or HDMI 2.1 on both the Mac and the display.";
 "why.dpLink" = "DisplayPort link: %1$d lanes at %2$@ (about %3$.1f Gbit/s usable).";
 "why.dpLanes" = "Only %d of the 4 DisplayPort lanes are in use. USB-C hubs and docks often keep 2 lanes for USB: connect the display straight to the Mac with a USB-C to DisplayPort cable.";
-"why.dpUpgrade" = "DisplayPort 1.4 (HBR3, about %.1f Gbit/s) would carry it: use a cable or adapter rated DisplayPort 1.4 or newer, as long as the display's input supports HBR3.";
+"why.dpUpgrade" = "The link is running at DisplayPort 1.2 speed, so the display's input or the cable stops there. If the display supports DisplayPort 1.4 (HBR3, about %.1f Gbit/s), a cable or adapter rated DisplayPort 1.4 would carry it.";
+"why.dp12Limit" = "If the display only has DisplayPort 1.2, this is a hardware limit: %d Hz is the highest refresh rate with 10-bit RGB Full Range.";
 "why.otherRates" = "At this resolution it works at %@ Hz.";
 
 /* --diagnose */

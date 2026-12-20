@@ -59,9 +59,11 @@ O monitor anuncia 10-bit HDR10 RGB Full Range: sim
   2560×1440 @  60 Hz    9,4 Gbit/s  ✓
 ```
 
-Ou seja, na minha montagem os 120 Hz cabem e os 144 Hz não, por pouco. Uma ligação
-DisplayPort 1.4 (HBR3, cerca de 25,9 Gbit/s) já levaria os 144 Hz, se a entrada do monitor
-suportar HBR3. Quando o modo falta, o menu explica porquê:
+Ou seja, na minha montagem os 120 Hz cabem e os 144 Hz não, por pouco. A entrada
+DisplayPort do meu monitor é 1.2 (HBR2), por isso é um limite do hardware: **120 Hz é o
+máximo com 10-bit RGB Full Range**, e é por isso que o HDR Lock o põe aí. Um monitor com
+DisplayPort 1.4 (HBR3, cerca de 25,9 Gbit/s) e um cabo DP 1.4 já levariam os 144 Hz. Quando
+o modo falta, o menu explica porquê:
 
 - o monitor não anuncia HDR10, ou não anuncia 10-bit RGB Full Range;
 - a frequência atual precisa de mais largura de banda do que a ligação aguenta, e indica
@@ -70,7 +72,9 @@ suportar HBR3. Quando o modo falta, o menu explica porquê:
   1.2 ou mais recente (serve um cabo USB-C/Thunderbolt para DisplayPort) ou HDMI 2.1 nos
   dois lados;
 - só **2 das 4** vias DisplayPort estão em uso (acontece muito com hubs e docks USB-C);
-- um cabo ou adaptador **DisplayPort 1.4** chegaria.
+- a ligação está à velocidade do **DisplayPort 1.2**: um cabo DP 1.4 só ajuda se a entrada
+  do monitor também for DP 1.4 (o macOS não diz qual dos lados é o limite). Se o monitor for
+  DP 1.2, a app diz qual é a frequência máxima que funciona.
 
 ## Como funciona
 

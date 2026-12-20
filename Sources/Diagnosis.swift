@@ -133,7 +133,12 @@ enum Diagnosis {
             if link.lanes < 4 { out.append(L("why.dpLanes", link.lanes)) }
             // What 4 lanes at HBR3 (DisplayPort 1.4) would carry: 4 × 8.1 Gbps × 8/10.
             let hbr3 = 4 * 8.1 * 0.8
-            if link.gbpsPerLane < 8.1, cur.gbpsFor10BitRGB <= hbr3 { out.append(L("why.dpUpgrade", hbr3)) }
+            if link.gbpsPerLane < 8.1 {
+                // The Mac can do HBR3, so a slower link means the display or the cable stops
+                // there. macOS doesn't say which (the sink's max rate isn't exposed).
+                if cur.gbpsFor10BitRGB <= hbr3 { out.append(L("why.dpUpgrade", hbr3)) }
+                if let best = caps.workingRates.first { out.append(L("why.dp12Limit", best)) }
+            }
         }
         let rates = caps.workingRates
         if !rates.isEmpty { out.append(L("why.otherRates", rates.map(String.init).joined(separator: ", "))) }
