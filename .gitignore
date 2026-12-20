@@ -1,0 +1,6 @@
+dist/
+build/
+.DS_Store
+!icons/dmg.DS_Store
+*.p12
+*.p8

@@ -1,0 +1,87 @@
+name: release
+
+# Ao criar uma tag `vX.Y.Z` compila a app, assina-a com Developer ID, notariza-a,
+# gera o DMG (arrastar para Aplicações) e publica-o numa Release com o SHA256SUMS e
+# um atestado de origem (quem descarrega pode confirmar que saiu deste repo e deste workflow).
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: write
+  id-token: write
+  attestations: write
+
+jobs:
+  build:
+    runs-on: macos-latest
+    env:
+      # Assinatura e notarização: só com os segredos definidos (ver README, «Assinatura»).
+      # Sem eles a release sai com assinatura ad-hoc e um aviso.
+      HAS_MACOS_SIGNING: ${{ secrets.MACOS_CERTIFICATE_P12 != '' && secrets.APPLE_API_KEY_P8 != '' }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: A tag tem de bater com a versão
+        run: |
+          version="$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' Info.plist)"
+          [ "v$version" = "$GITHUB_REF_NAME" ] || { echo "tag $GITHUB_REF_NAME ≠ versão v$version (Info.plist)"; exit 1; }
+      - name: Certificado Developer ID e chave da notarização
+        if: env.HAS_MACOS_SIGNING == 'true'
+        env:
+          MACOS_CERTIFICATE_P12: ${{ secrets.MACOS_CERTIFICATE_P12 }}
+          MACOS_CERTIFICATE_PASSWORD: ${{ secrets.MACOS_CERTIFICATE_PASSWORD }}
+          APPLE_API_KEY_P8: ${{ secrets.APPLE_API_KEY_P8 }}
+        run: |
+          # Keychain temporário só para este job; o runner é descartado no fim.
+          KEYCHAIN="$RUNNER_TEMP/signing.keychain-db"
+          KEYCHAIN_PASS="$(openssl rand -hex 24)"
+          printf '%s' "$MACOS_CERTIFICATE_P12" | base64 --decode > "$RUNNER_TEMP/cert.p12"
+          security create-keychain -p "$KEYCHAIN_PASS" "$KEYCHAIN"
+          security set-keychain-settings -lut 21600 "$KEYCHAIN"
+          security unlock-keychain -p "$KEYCHAIN_PASS" "$KEYCHAIN"
+          security import "$RUNNER_TEMP/cert.p12" -k "$KEYCHAIN" -P "$MACOS_CERTIFICATE_PASSWORD" \
+            -T /usr/bin/codesign
+          security set-key-partition-list -S apple-tool:,apple: -s -k "$KEYCHAIN_PASS" "$KEYCHAIN" >/dev/null
+          security list-keychains -d user -s "$KEYCHAIN" $(security list-keychains -d user | tr -d '"')
+          rm -f "$RUNNER_TEMP/cert.p12"
+          printf '%s' "$APPLE_API_KEY_P8" | base64 --decode > "$RUNNER_TEMP/notary.p8"
+          echo "NOTARY_KEY_PATH=$RUNNER_TEMP/notary.p8" >> "$GITHUB_ENV"
+      - name: Sem assinatura Developer ID
+        if: env.HAS_MACOS_SIGNING != 'true'
+        run: echo "::warning::Release sem assinatura Developer ID nem notarização — o Gatekeeper vai bloquear."
+      - name: App e DMG
+        env:
+          MACOS_SIGN_IDENTITY: ${{ env.HAS_MACOS_SIGNING == 'true' && secrets.MACOS_SIGN_IDENTITY || '' }}
+          NOTARY_KEY_ID: ${{ secrets.APPLE_API_KEY_ID }}
+          NOTARY_ISSUER_ID: ${{ secrets.APPLE_API_ISSUER_ID }}
+        run: scripts/pack-macos.sh
+      - name: Verificar o DMG
+        run: scripts/check-dmg.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pacote-macos
+          path: dist/*.dmg
+          if-no-files-found: error
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - name: SHA256SUMS
+        working-directory: dist
+        run: sha256sum *.dmg > SHA256SUMS && cat SHA256SUMS
+      # Os atestados só funcionam em repos públicos (ou no GitHub Enterprise).
+      - uses: actions/attest-build-provenance@v2
+        if: ${{ !github.event.repository.private }}
+        with:
+          subject-path: dist/*.dmg
+      - name: Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" dist/*.dmg dist/SHA256SUMS \
+            --repo "$GITHUB_REPOSITORY" --title "HDR Lock $GITHUB_REF_NAME" --generate-notes

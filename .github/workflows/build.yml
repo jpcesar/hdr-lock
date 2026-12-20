@@ -1,0 +1,24 @@
+name: build
+
+# Compila a app e gera o DMG (sem assinar) em cada push e pull request, para apanhar
+# erros antes de uma release.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: App e DMG
+        run: scripts/pack-macos.sh
+      - name: Verificar o DMG
+        run: scripts/check-dmg.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: HDR-Lock-macos-unsigned
+          path: dist/*.dmg
+          if-no-files-found: error
