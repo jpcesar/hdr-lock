@@ -21,6 +21,8 @@ mkdir -p "$OUT"
 
 rm -rf "$APP" && mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
 cp "$ROOT/Info.plist" "$APP/Contents/Info.plist"
+# Traduções: Resources/<língua>.lproj (inglês por defeito, ver CFBundleDevelopmentRegion).
+ditto "$ROOT/Resources" "$APP/Contents/Resources"
 
 # Só Apple Silicon: as APIs de modo de saída que a app usa são das GPUs da Apple.
 swiftc -O -swift-version 5 -target arm64-apple-macos13.0 \

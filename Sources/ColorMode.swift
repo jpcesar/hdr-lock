@@ -101,10 +101,10 @@ enum ApplyResult: CustomStringConvertible {
     case alreadySet, changed, unavailable, failed(Int32)
     var description: String {
         switch self {
-        case .alreadySet: return "já estava ativo"
-        case .changed: return "aplicado"
-        case .unavailable: return "modo não disponível nesta resolução/frequência"
-        case .failed(let e): return "erro \(e)"
+        case .alreadySet: return L("result.alreadySet")
+        case .changed: return L("result.changed")
+        case .unavailable: return L("result.unavailable")
+        case .failed(let e): return L("result.failed", Int(e))
         }
     }
 }
@@ -146,7 +146,7 @@ struct Display {
 
     var name: String {
         // Match by vendor/model against the framebuffers' product names when there is only one.
-        Framebuffer.activeNames().count == 1 ? Framebuffer.activeNames()[0] : "Ecrã \(id)"
+        Framebuffer.activeNames().count == 1 ? Framebuffer.activeNames()[0] : L("display.numbered", Int(id))
     }
 
     func apply(_ spec: TargetSpec) -> ApplyResult {
@@ -195,7 +195,11 @@ struct HardwareMode {
 enum Framebuffer {
     private static var opened: [UInt64: OpaquePointer] = [:]
 
-    private static func forEachActive(_ body: (io_service_t, OpaquePointer?) -> Void) {
+    static var getDigitalOutMode: ((OpaquePointer, UnsafeMutablePointer<UInt32>, UnsafeMutablePointer<UInt32>) -> Int32)? {
+        Private.fbGetDigitalOutMode.map { f in { f($0, $1, $2) } }
+    }
+
+    static func forEachActive(_ body: (io_service_t, OpaquePointer?) -> Void) {
         var it: io_iterator_t = 0
         guard IOServiceGetMatchingServices(kIOMainPortDefault, IOServiceMatching("IOMobileFramebuffer"), &it) == KERN_SUCCESS else { return }
         defer { IOObjectRelease(it) }
@@ -218,7 +222,7 @@ enum Framebuffer {
         forEachActive { s, _ in
             let attrs = IORegistryEntryCreateCFProperty(s, "DisplayAttributes" as CFString, kCFAllocatorDefault, 0)?.takeRetainedValue() as? [String: Any]
             let prod = attrs?["ProductAttributes"] as? [String: Any]
-            out.append(prod?["ProductName"] as? String ?? "Ecrã externo")
+            out.append(prod?["ProductName"] as? String ?? L("display.external"))
         }
         return out
     }

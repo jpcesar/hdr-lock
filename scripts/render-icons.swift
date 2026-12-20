@@ -1,9 +1,10 @@
 // Desenha os gráficos da app sem dependências (só AppKit):
 //   icons/app-icon.png            1024×1024, o ícone da app
-//   icons/dmg-background.png      660×400, fundo da janela do DMG (seta app → Aplicações)
-//   icons/dmg-background@2x.png   1320×800, o mesmo para ecrãs retina
+//   icons/dmg-background.png      920×420, fundo da janela do DMG (seta app → Aplicações)
+//   icons/dmg-background@2x.png   1840×840, o mesmo para ecrãs retina
 // Uso: swift scripts/render-icons.swift   (a partir da raiz do repo)
-// As posições dos ícones no DMG (165,190 e 495,190) estão em scripts/dmg-layout.sh.
+// As posições dos ícones no DMG (280,190 e 640,190) estão em scripts/dmg-layout.sh.
+// 920 px de largura: o Finder recente não deixa a janela ficar mais estreita do que isso.
 import AppKit
 
 let dir = URL(fileURLWithPath: "icons", isDirectory: true)
@@ -65,30 +66,30 @@ render(1024, 1024, "app-icon.png") { r in
 
 // Fundo do DMG: claro, com uma seta entre os dois ícones e uma linha de instruções.
 for (scale, name) in [(1, "dmg-background.png"), (2, "dmg-background@2x.png")] {
-    render(660 * scale, 400 * scale, name) { r in
+    render(920 * scale, 420 * scale, name) { r in
         let ctx = NSGraphicsContext.current!.cgContext
         ctx.scaleBy(x: CGFloat(scale), y: CGFloat(scale))
         NSGradient(colors: [NSColor(srgbRed: 0.98, green: 0.97, blue: 0.95, alpha: 1),
                             NSColor(srgbRed: 0.93, green: 0.91, blue: 0.95, alpha: 1)])!
-            .draw(in: CGRect(x: 0, y: 0, width: 660, height: 400), angle: -90)
-        // Coordenadas do Finder têm y para baixo; aqui y sobe: y = 400 - 190.
-        let cy: CGFloat = 400 - 190
+            .draw(in: CGRect(x: 0, y: 0, width: 920, height: 420), angle: -90)
+        // Coordenadas do Finder têm y para baixo; aqui y sobe: y = 420 - 190.
+        let cy: CGFloat = 420 - 190
         let ink = NSColor(srgbRed: 0.55, green: 0.12, blue: 0.45, alpha: 1)
         ink.setStroke(); ink.setFill()
         let shaft = NSBezierPath()
-        shaft.move(to: CGPoint(x: 262, y: cy)); shaft.line(to: CGPoint(x: 378, y: cy))
+        shaft.move(to: CGPoint(x: 376, y: cy)); shaft.line(to: CGPoint(x: 508, y: cy))
         shaft.lineWidth = 10; shaft.lineCapStyle = .round; shaft.stroke()
         let head = NSBezierPath()
-        head.move(to: CGPoint(x: 410, y: cy))
-        head.line(to: CGPoint(x: 368, y: cy + 26)); head.line(to: CGPoint(x: 368, y: cy - 26)); head.close()
+        head.move(to: CGPoint(x: 544, y: cy))
+        head.line(to: CGPoint(x: 500, y: cy + 26)); head.line(to: CGPoint(x: 500, y: cy - 26)); head.close()
         head.fill()
 
-        let text = "Arraste o HDR Lock para Aplicações" as NSString
+        let text = "Drag HDR Lock to Applications" as NSString
         let attrs: [NSAttributedString.Key: Any] = [
             .font: NSFont.systemFont(ofSize: 15, weight: .medium),
             .foregroundColor: NSColor(white: 0.35, alpha: 1),
         ]
         let ts = text.size(withAttributes: attrs)
-        text.draw(at: CGPoint(x: 330 - ts.width / 2, y: 58), withAttributes: attrs)
+        text.draw(at: CGPoint(x: 460 - ts.width / 2, y: 70), withAttributes: attrs)
     }
 }

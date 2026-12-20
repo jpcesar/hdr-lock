@@ -1,0 +1,60 @@
+/* HDR Lock — English (development language) */
+
+/* Menu */
+"menu.header" = "HDR Lock %@ · target: %@";
+"menu.unsupported" = "⚠︎ This version of macOS is not supported";
+"menu.noExternal" = "No active external display";
+"menu.apply" = "Apply Now";
+"menu.keep" = "Keep It Enforced";
+"menu.login" = "Open at Login";
+"menu.quit" = "Quit HDR Lock";
+"alert.loginFailed" = "Couldn't change the login item";
+
+/* Status messages shown in the menu */
+"msg.starting" = "Starting…";
+"msg.gaveUp" = "Gave up after several attempts";
+"msg.fighting" = "Another app keeps changing the mode (BetterDisplay?). Pausing for 1 min.";
+"msg.unavailable" = "%@: mode not available at this resolution/refresh rate";
+"msg.error" = "%@: error %d";
+"msg.applied" = "Mode applied";
+
+/* Displays */
+"display.external" = "External display";
+"display.numbered" = "Display %d";
+
+/* Results of applying the mode */
+"result.alreadySet" = "already active";
+"result.changed" = "applied";
+"result.unavailable" = "mode not available at this resolution/refresh rate";
+"result.failed" = "error %d";
+
+/* Command line */
+"cli.login" = "Open at login: %@";
+"cli.login.on" = "on";
+"cli.login.off" = "off";
+"cli.login.approval" = "needs approval in System Settings ▸ General ▸ Login Items";
+"cli.noModes" = "%@: no output modes";
+"cli.target" = "<- target";
+"cli.usage" = "usage: HDRLock [--status | --list | --diagnose | --apply | --login]";
+
+/* Why the mode isn't available */
+"why.title" = "Why it isn't available:";
+"why.ok" = "All good: 10-bit HDR10 RGB Full Range is available.";
+"why.unknown" = "macOS doesn't offer this mode for this display, and the reason couldn't be determined.";
+"why.noHDR" = "The display doesn't advertise HDR10. If it has an HDR option in its own on-screen menu, turn it on.";
+"why.noRGB10" = "The display doesn't advertise 10-bit RGB Full Range with HDR10. The best it offers is %@.";
+"why.macOS" = "The display supports it at this resolution, but macOS doesn't offer it here.";
+"why.bandwidth" = "At %1$@ and %2$d Hz, 10-bit RGB needs about %3$.1f Gbit/s, more than this connection carries.";
+"why.hdmi" = "You're connected over HDMI. HDMI 2.0 carries about 14.4 Gbit/s. Use DisplayPort 1.2 or newer (a USB-C/Thunderbolt to DisplayPort cable works), or HDMI 2.1 on both the Mac and the display.";
+"why.dpLink" = "DisplayPort link: %1$d lanes at %2$@ (about %3$.1f Gbit/s usable).";
+"why.dpLanes" = "Only %d of the 4 DisplayPort lanes are in use. USB-C hubs and docks often keep 2 lanes for USB: connect the display straight to the Mac with a USB-C to DisplayPort cable.";
+"why.dpUpgrade" = "DisplayPort 1.4 (HBR3, about %.1f Gbit/s) would carry it: use a cable or adapter rated DisplayPort 1.4 or newer, as long as the display's input supports HBR3.";
+"why.otherRates" = "At this resolution it works at %@ Hz.";
+
+/* --diagnose */
+"diag.hdmiPort" = "Connection: HDMI";
+"diag.advertises" = "Display advertises 10-bit HDR10 RGB Full Range: %@";
+"diag.yes" = "yes";
+"diag.no" = "no";
+"diag.current" = "current";
+"diag.tooMuch" = "more than the link carries";

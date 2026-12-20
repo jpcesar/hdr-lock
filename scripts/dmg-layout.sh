@@ -11,9 +11,11 @@ set -eu
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 VOLNAME="HDR Lock"
 APPNAME="HDR Lock.app"
-# Posições dos ícones e tamanho da janela (o fundo tem 660×400; a barra de título soma-se).
-APP_X=165 APP_Y=190 LINK_X=495 LINK_Y=190
-WIN_L=200 WIN_T=120 WIN_W=660 WIN_H=400
+# Posições dos ícones e tamanho da janela (o fundo tem 920×420; a barra de título soma-se).
+# 920 é a largura mínima que o Finder recente aceita: mais estreita, ele alarga-a e sobra
+# uma faixa sem fundo.
+APP_X=280 APP_Y=190 LINK_X=640 LINK_Y=190
+WIN_L=200 WIN_T=120 WIN_W=920 WIN_H=420
 
 [ -d "/Volumes/$VOLNAME" ] && { echo "feche primeiro o volume «$VOLNAME» (está montado)"; exit 1; }
 

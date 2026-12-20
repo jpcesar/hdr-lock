@@ -2,40 +2,42 @@
 
 # HDR Lock
 
-Uma app minúscula para a barra de menu do macOS que põe o ecrã externo em
-**10-bit · HDR10 · RGB (4:4:4) · Full Range**, o melhor sinal que o monitor aceita, e
-o mantém assim: ao arrancar, ao acordar, ao religar o cabo, ao mudar de resolução.
+*English · [Português](README.pt-PT.md)*
 
-## Porquê
+A tiny macOS menu bar app that puts your external display in
+**10-bit · HDR10 · RGB (4:4:4) · Full Range**, the best signal the display accepts, and
+keeps it there: at login, after sleep, when you replug the cable, when the resolution
+changes. When that mode isn't available, it tells you why.
 
-Fiz isto para tirar o máximo partido do meu monitor (um VG32AQL1A, 2560×1440, ligado a
-um Mac com Apple Silicon).
+## Why
 
-A 120 Hz com HDR ligado, o macOS escolhe sozinho o sinal **10-bit HDR10 YCbCr 4:2:2
-Limited Range**, e as Definições do Sistema não têm nenhuma opção para mudar isso. Na
-prática, isso quer dizer duas perdas de qualidade em relação ao que o monitor consegue
-mostrar:
+I built this to get the most out of my monitor (a VG32AQL1A, 2560×1440, on an Apple
+Silicon Mac).
 
-- **YCbCr 4:2:2**: a cor vai com metade da resolução na horizontal (*chroma
-  subsampling*). Nota-se em texto colorido e em contornos finos, que ficam com franjas.
-- **Limited Range**: os valores vão de 64 a 940 (em 10-bit) em vez de 0 a 1023. Se o
-  monitor não fizer a conversão bem, os pretos ficam acinzentados e os brancos baços.
+At 120 Hz with HDR on, macOS picks **10-bit HDR10 YCbCr 4:2:2 Limited Range** on its own,
+and System Settings has no option to change it. That costs picture quality in two ways:
 
-E, no entanto, a ligação suporta **10-bit RGB Full Range com HDR10 a 120 Hz**: cor
-completa em cada píxel (4:4:4) e a gama toda. O macOS só não o escolhe por defeito, nem o
-deixa escolher.
+- **YCbCr 4:2:2**: color is sent at half the horizontal resolution (*chroma
+  subsampling*). It shows on colored text and fine edges, which get fringes.
+- **Limited Range**: values run from 64 to 940 (in 10-bit) instead of 0 to 1023. If the
+  display doesn't convert it properly, blacks look grey and whites look dull.
 
-O [BetterDisplay](https://github.com/waydabber/BetterDisplay) resolve isto (e mais cem
-coisas). O HDR Lock faz só isto: uma app pequena, sem configuração, assinada e notarizada.
+Yet the link can carry **10-bit RGB Full Range with HDR10 at 120 Hz**: full color on every
+pixel (4:4:4) and the whole range. macOS just doesn't choose it, and doesn't let you
+choose it either.
 
-## O que o macOS oferece
+[BetterDisplay](https://github.com/waydabber/BetterDisplay) can do this (and a hundred
+other things). HDR Lock does only this: a small, zero-configuration app, signed and
+notarized.
 
-Para cada resolução/frequência, o WindowServer tem uma lista de modos de saída. No meu
-monitor, a 2560×1440 @ 120 Hz, é esta (`HDRLock --list`):
+## What macOS offers
+
+For each resolution and refresh rate, WindowServer has a list of output modes. On my
+display, at 2560×1440 @ 120 Hz, it's this (`HDRLock --list`):
 
 ```
-* 0 10-bit HDR10 RGB Full Range <- alvo
-  1 10-bit HDR10 YCbCr 4:2:2 Limited Range      ← o que o macOS escolhe sozinho
+* 0 10-bit HDR10 RGB Full Range <- target
+  1 10-bit HDR10 YCbCr 4:2:2 Limited Range      ← what macOS picks by itself
   2 10-bit SDR RGB Full Range
   3 10-bit SDR YCbCr 4:2:2 Limited Range
   4 8-bit SDR RGB Full Range
@@ -43,103 +45,142 @@ monitor, a 2560×1440 @ 120 Hz, é esta (`HDRLock --list`):
   6 8-bit SDR YCbCr 4:2:2 Limited Range
 ```
 
-## Como funciona
+## When it isn't available: bandwidth
 
-- Cada modo de saída é uma *LinkDescription* de 16 bytes: `{BitDepth, Range, EOTF,
-  PixelEncoding}`. A app lê a lista com `SLSGetDisplayOutputModeLinkDescriptions` e pede
-  ao WindowServer o modo `{10, Full, PQ, RGB}` com `SLSSetDisplayOutputMode` (APIs
-  privadas do SkyLight). O próprio macOS liga o HDR e grava a escolha em
+10-bit RGB needs 30 bits per pixel, blanking included. `HDRLock --diagnose` shows how
+much each refresh rate needs and what the link carries:
+
+```
+DisplayPort link: 4 lanes at 5.4 Gbps (HBR2) (about 17.3 Gbit/s usable).
+Display advertises 10-bit HDR10 RGB Full Range: yes
+  2560×1440 @ 144 Hz   17.8 Gbit/s  ✗
+  2560×1440 @ 120 Hz   14.9 Gbit/s  ✓  ← current
+  2560×1440 @  60 Hz    9.4 Gbit/s  ✓
+```
+
+So on my setup 120 Hz fits and 144 Hz doesn't, by a little. A DisplayPort 1.4 link (HBR3,
+about 25.9 Gbit/s) would carry 144 Hz too, if the display's input supports HBR3. When the
+mode is missing, the menu explains why:
+
+- the display doesn't advertise HDR10, or doesn't advertise 10-bit RGB Full Range;
+- the current refresh rate needs more bandwidth than the link carries, with the rates
+  that do work;
+- the connection is **HDMI**: HDMI 2.0 carries about 14.4 Gbit/s, so use DisplayPort 1.2
+  or newer (a USB-C/Thunderbolt to DisplayPort cable works) or HDMI 2.1 on both ends;
+- only **2 of 4** DisplayPort lanes are in use (common with USB-C hubs and docks);
+- a **DisplayPort 1.4** cable or adapter would fit it.
+
+## How it works
+
+- Each output mode is a 16-byte *LinkDescription*: `{BitDepth, Range, EOTF,
+  PixelEncoding}`. The app reads the list with `SLSGetDisplayOutputModeLinkDescriptions`
+  and asks WindowServer for `{10, Full, PQ, RGB}` with `SLSSetDisplayOutputMode` (private
+  SkyLight APIs). macOS itself turns HDR on and saves the choice in
   `/Library/Preferences/com.apple.windowserver.displays.plist`.
-- Para confirmar o que vai mesmo no cabo, lê (só leitura) o *color element* ativo do DCP
-  do ecrã através do `IOMobileFramebuffer`, e compara-o com a lista `ColorElements` do
-  IORegistry.
-- Volta a verificar ao arrancar, quando os ecrãs mudam (`CGDisplayRegisterReconfigurationCallback`),
-  ao acordar do sleep e a cada 30 s. Se já estiver certo, não faz nada.
-- Se outra app estiver a mudar o modo ao mesmo tempo (o BetterDisplay, por exemplo), o
-  HDR Lock percebe que está a "lutar" e pausa um minuto em vez de ficar em ciclo.
-- As APIs privadas são carregadas em tempo de execução (`dlopen`/`dlsym`). Nada privado é
-  ligado ao binário, e a app corre com o hardened runtime que a notarização exige.
+- To confirm what's actually on the cable, it reads (read-only) the display DCP's active
+  *color element* through `IOMobileFramebuffer` and matches it against the
+  `ColorElements` list in the IORegistry. The diagnosis also uses `TimingElements` (which
+  color modes each timing allows) and `IOPortTransportStateDisplayPort` (port type, lanes,
+  link rate).
+- It checks again at launch, when displays change
+  (`CGDisplayRegisterReconfigurationCallback`), after sleep and every 30 s. If the mode is
+  already right, it does nothing.
+- If another app keeps changing the mode at the same time (BetterDisplay, for example),
+  HDR Lock notices the tug of war and pauses for a minute instead of looping.
+- The private APIs are loaded at run time (`dlopen`/`dlsym`). Nothing private is linked
+  into the binary, and the app runs under the hardened runtime notarization requires.
 
-## Instalar
+## Install
 
-1. Descarrega o `HDR-Lock-macos.dmg` da [última release](../../releases/latest).
-2. Abre-o e arrasta o **HDR Lock** para **Aplicações**.
-3. Abre a app. Aparece um sol na barra de menu, e no primeiro arranque fica registada
-   para abrir no login (podes desligar isso no menu).
+1. Download `HDR-Lock-macos.dmg` from the [latest release](../../releases/latest).
+2. Open it and drag **HDR Lock** to **Applications**.
+3. Open the app. A sun appears in the menu bar, and on first launch it registers itself to
+   open at login (you can turn that off in the menu).
 
-O DMG e a app estão assinados com Developer ID e notarizados pela Apple. Para confirmar:
+The DMG and the app are signed with a Developer ID and notarized by Apple. To check:
 
 ```bash
 spctl --assess --type open --context context:primary-signature -v HDR-Lock-macos.dmg
 spctl --assess --type execute -v "/Applications/HDR Lock.app"
 ```
 
-Se usas o BetterDisplay, fecha-o e tira-o do arranque. Se não, as duas apps vão mexer no
-mesmo modo.
+If you use BetterDisplay, quit it and remove it from login items, or both apps will fight
+over the same mode.
 
 ## Menu
 
-| Item | O que faz |
+| Item | What it does |
 | --- | --- |
-| ✓ / ✗ *Ecrã: modo atual* | O modo que vai no cabo agora |
-| Aplicar agora | Aplica o modo já |
-| Manter automaticamente | Volta a aplicar sozinho sempre que o modo muda (ligado por defeito) |
-| Abrir no login | Item de início (`SMAppService`) |
+| ✓ / ✗ *Display: current mode* | The mode on the cable right now |
+| *Why it isn't available* | Shown when the mode is missing (see above) |
+| Apply Now | Applies the mode right away |
+| Keep It Enforced | Re-applies it whenever it changes (on by default) |
+| Open at Login | Login item (`SMAppService`) |
 
-Ícone: ☀︎ cheio = está no modo certo; ☀︎ com aviso = não está (ou o modo não existe
-nesta resolução/frequência).
+Icon: filled ☀︎ = in the right mode; ☀︎ with a warning = it isn't (or the mode doesn't
+exist at this resolution/refresh rate).
 
-## Linha de comandos
+## Languages
+
+English by default, and Portuguese (Portugal). macOS picks the language from System
+Settings ▸ General ▸ Language & Region. The translations live in
+`Resources/<language>.lproj/Localizable.strings`: to add a language, copy
+`en.lproj`, translate the values and add its code to `CFBundleLocalizations` in
+`Info.plist`. Mode names (`10-bit HDR10 RGB Full Range`) stay in English on purpose.
+
+## Command line
 
 ```bash
-"/Applications/HDR Lock.app/Contents/MacOS/HDRLock" --status   # modo atual e se está ok
-"/Applications/HDR Lock.app/Contents/MacOS/HDRLock" --list     # modos de saída disponíveis
-"/Applications/HDR Lock.app/Contents/MacOS/HDRLock" --apply    # aplica o modo e sai
-"/Applications/HDR Lock.app/Contents/MacOS/HDRLock" --login    # estado do arranque no login
+"/Applications/HDR Lock.app/Contents/MacOS/HDRLock" --status     # current mode and whether it's ok
+"/Applications/HDR Lock.app/Contents/MacOS/HDRLock" --list       # available output modes
+"/Applications/HDR Lock.app/Contents/MacOS/HDRLock" --diagnose   # link, bandwidth per refresh rate, reasons
+"/Applications/HDR Lock.app/Contents/MacOS/HDRLock" --apply      # apply the mode and exit
+"/Applications/HDR Lock.app/Contents/MacOS/HDRLock" --login      # login item state
 ```
 
-## Requisitos e limites
+## Requirements and limits
 
-- Mac com Apple Silicon e macOS 13 ou mais recente. Testado no macOS 27.2 (M6).
-- Um ecrã externo com HDR que ofereça 10-bit RGB Full Range na resolução e frequência em
-  uso. Se não oferecer, a app avisa e não mexe em nada.
-- Usa APIs privadas da Apple. Uma atualização do macOS pode estragá-la. Nesse caso o menu
-  mostra «Esta versão do macOS não é suportada».
+- An Apple Silicon Mac with macOS 13 or later. Tested on macOS 27.2 (M6).
+- An external HDR display that offers 10-bit RGB Full Range at the resolution and refresh
+  rate in use. If it doesn't, the app explains why and changes nothing.
+- It uses private Apple APIs. A macOS update may break it; if so, the menu says
+  "This version of macOS is not supported".
 
-## Compilar
+## Build
 
-Só precisa das Command Line Tools do Xcode:
+Only needs the Xcode Command Line Tools:
 
 ```bash
-scripts/pack-macos.sh      # dist/HDR Lock.app e dist/HDR-Lock-macos.dmg (assinatura ad-hoc)
-scripts/check-dmg.sh       # confirma o conteúdo do DMG
+scripts/pack-macos.sh      # dist/HDR Lock.app and dist/HDR-Lock-macos.dmg (ad-hoc signed)
+scripts/check-dmg.sh       # checks the DMG contents
 ```
 
-Os gráficos vêm de `scripts/render-icons.swift` (ícone e fundo do DMG) e a janela do DMG
-de `scripts/dmg-layout.sh`, que grava `icons/dmg.DS_Store`. Só é preciso correr estes dois
-quando mudar o aspeto.
+The artwork comes from `scripts/render-icons.swift` (app icon and DMG background), and the
+DMG window from `scripts/dmg-layout.sh`, which writes `icons/dmg.DS_Store`. You only need
+to run those two when the look changes. The DMG window is 920 pt wide: recent Finder
+versions won't make it narrower.
 
-## Assinatura
+## Signing
 
-A release (`.github/workflows/release.yml`, ao criar uma tag `vX.Y.Z` igual à versão do
-`Info.plist`) assina e notariza a app e o DMG quando estes segredos existem no repo
-(Settings → Secrets and variables → Actions). Sem eles a release sai com assinatura
-ad-hoc e um aviso no workflow.
+The release workflow (`.github/workflows/release.yml`, on a `vX.Y.Z` tag matching the
+version in `Info.plist`) signs and notarizes the app and the DMG when these secrets exist
+in the repo (Settings → Secrets and variables → Actions). Without them the release is
+ad-hoc signed and the workflow warns.
 
-| Segredo | O que é |
+| Secret | What it is |
 | --- | --- |
-| `MACOS_CERTIFICATE_P12` | Certificado **Developer ID Application** exportado do Keychain em `.p12`, em base64 (`base64 -i cert.p12 \| pbcopy`) |
-| `MACOS_CERTIFICATE_PASSWORD` | A palavra-passe com que o `.p12` foi exportado |
-| `MACOS_SIGN_IDENTITY` | O nome do certificado, p. ex. `Developer ID Application: Nome (TEAMID)` |
-| `APPLE_API_KEY_P8` | Chave da App Store Connect API (`.p8`, papel *Developer*), em base64 |
-| `APPLE_API_KEY_ID` | O *Key ID* dessa chave |
-| `APPLE_API_ISSUER_ID` | O *Issuer ID* da equipa |
+| `MACOS_CERTIFICATE_P12` | **Developer ID Application** certificate exported from Keychain as `.p12`, base64 (`base64 -i cert.p12 \| pbcopy`) |
+| `MACOS_CERTIFICATE_PASSWORD` | The password the `.p12` was exported with |
+| `MACOS_SIGN_IDENTITY` | The certificate name, e.g. `Developer ID Application: Name (TEAMID)` |
+| `APPLE_API_KEY_P8` | App Store Connect API key (`.p8`, *Developer* role), base64 |
+| `APPLE_API_KEY_ID` | That key's *Key ID* |
+| `APPLE_API_ISSUER_ID` | The team's *Issuer ID* (a UUID) |
 
-O `scripts/pack-macos.sh` assina a app com hardened runtime e timestamp, notariza-a
-(num zip temporário) e agrafa-lhe o ticket. Depois constrói o DMG com essa app, assina-o,
-notariza-o e agrafa-o também. A release junta o DMG ao `SHA256SUMS` e a um atestado de
-origem do GitHub.
+`scripts/pack-macos.sh` signs the app with the hardened runtime and a timestamp, notarizes
+it (in a temporary zip) and staples the ticket. Then it builds the DMG with that app,
+signs it, notarizes it and staples it too. The release attaches the DMG, a `SHA256SUMS`
+file and a GitHub build provenance attestation.
 
-## Licença
+## License
 
 [MIT](LICENSE).
