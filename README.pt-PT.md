@@ -99,7 +99,8 @@ o modo falta, o menu explica porquê:
 1. Descarrega o `HDR-Lock-macos.dmg` da [última release](../../releases/latest).
 2. Abre-o e arrasta o **HDR Lock** para **Aplicações**.
 3. Abre a app. Aparece um sol na barra de menu, e no primeiro arranque fica registada
-   para abrir no login (podes desligar isso no menu).
+   para abrir no login (podes desligar isso no menu). Só o faz a partir de uma pasta
+   Aplicações, nunca do DMG, e só corre uma cópia da app de cada vez.
 
 O DMG e a app estão assinados com Developer ID e notarizados pela Apple. Para confirmar:
 

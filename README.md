@@ -99,7 +99,8 @@ the menu explains why:
 1. Download `HDR-Lock-macos.dmg` from the [latest release](../../releases/latest).
 2. Open it and drag **HDR Lock** to **Applications**.
 3. Open the app. A sun appears in the menu bar, and on first launch it registers itself to
-   open at login (you can turn that off in the menu).
+   open at login (you can turn that off in the menu). It only does that from an
+   Applications folder, never from the DMG, and only one copy of the app runs at a time.
 
 The DMG and the app are signed with a Developer ID and notarized by Apple. To check:
 

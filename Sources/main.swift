@@ -71,9 +71,14 @@ final class AppController: NSObject, NSApplicationDelegate, NSMenuDelegate {
         item.menu = menu
         setIcon(ok: nil)
 
-        // First launch: register as login item.
-        if !defaults.bool(forKey: "didSetupLoginItem") {
-            try? SMAppService.mainApp.register()
+        // First launch: register as login item, once, and only from an Applications folder.
+        // Run from the DMG or a build folder, registering would point login at that copy.
+        // A bundle identifier has at most one login item, so this never adds a second one.
+        let path = Bundle.main.bundlePath
+        let installed = path.hasPrefix("/Applications/")
+            || path.hasPrefix(NSHomeDirectory() + "/Applications/")
+        if installed, !defaults.bool(forKey: "didSetupLoginItem") {
+            if SMAppService.mainApp.status != .enabled { try? SMAppService.mainApp.register() }
             defaults.set(true, forKey: "didSetupLoginItem")
         }
 
@@ -260,6 +265,11 @@ private extension NSFont {
         NSFont(descriptor: fontDescriptor.withSymbolicTraits(t), size: pointSize) ?? self
     }
 }
+
+// Only one copy at a time: if HDR Lock is already running (started twice, or from the
+// DMG and from Applications), keep that one and quit this one before showing an icon.
+if NSRunningApplication.runningApplications(withBundleIdentifier: Bundle.main.bundleIdentifier ?? "")
+    .contains(where: { $0.processIdentifier != getpid() && !$0.isTerminated }) { exit(0) }
 
 let app = NSApplication.shared
 let controller = AppController()
